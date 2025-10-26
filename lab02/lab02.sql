@@ -1,81 +1,48 @@
 -- 1.
 Create index IF NOT EXISTS employees_name_index
     on employees (surname);
-
 explain analyze Select * from employees where surname < 'B';
--- QUERY PLAN
---
--- ------------------------------------------------------------------------------------------------------------------------
--- -----------
--- Bitmap Heap Scan on employees (cost=12.25..894.74 rows=1027 width=33) (actual time=0.090..0.801 rows=964 loops=1)
--- Recheck Cond: (surname < 'B'::text)
--- Heap Blocks: exact=550
--- -> Bitmap Index Scan on employees_name_index (cost=0.00..12.00 rows=1027 width=0) (actual time=0.048..0.048 rows=96
--- 4 loops=1)
--- Index Cond: (surname < 'B'::text)
--- Planning Time: 0.129 ms
--- Execution Time: 0.854 ms
--- (7 rows)
+-- Bitmap Heap Scan on employees  (cost=22.86..1962.97 rows=1880 width=49) (actual time=0.105..0.863 rows=964 loops=1)
+--   Recheck Cond: (surname < 'B'::text)
+--   Heap Blocks: exact=630
+--   ->  Bitmap Index Scan on employees_name_index  (cost=0.00..22.39 rows=1880 width=0) (actual time=0.058..0.058 rows=964 loops=1)
+--         Index Cond: (surname < 'B'::text)
+-- Planning Time: 0.175 ms
+-- Execution Time: 0.910 ms
 
 explain analyze Select * from employees where surname >= 'B';
--- QUERY PLAN
--- ---------------------------------------------------------------------------------------------------------------
--- Seq Scan on employees (cost=0.00..2076.00 rows=98973 width=33) (actual time=0.008..9.192 rows=99036 loops=1)
--- Filter: (surname >= 'B'::text)
--- Rows Removed by Filter: 964
--- Planning Time: 0.112 ms
--- Execution Time: 11.888 ms
--- (5 rows)
+-- Seq Scan on employees  (cost=0.00..3100.00 rows=98120 width=49) (actual time=0.493..10.134 rows=99036 loops=1)
+--   Filter: (surname >= 'B'::text)
+--   Rows Removed by Filter: 964
+-- Planning Time: 0.113 ms
+-- Execution Time: 12.839 ms
 
 SET enable_seqscan TO off;
 
 explain analyze Select * from employees where surname < 'B';
--- QUERY PLAN
---
--- ------------------------------------------------------------------------------------------------------------------------
--- -----------
--- Bitmap Heap Scan on employees (cost=12.25..894.74 rows=1027 width=33) (actual time=0.089..0.903 rows=964 loops=1)
--- Recheck Cond: (surname < 'B'::text)
--- Heap Blocks: exact=550
--- -> Bitmap Index Scan on employees_name_index (cost=0.00..12.00 rows=1027 width=0) (actual time=0.047..0.047 rows=96
--- 4 loops=1)
--- Index Cond: (surname < 'B'::text)
--- Planning Time: 0.130 ms
--- Execution Time: 0.943 ms
--- (7 rows)
+-- Bitmap Heap Scan on employees  (cost=22.86..1962.97 rows=1880 width=49) (actual time=0.102..0.869 rows=964 loops=1)
+--   Recheck Cond: (surname < 'B'::text)
+--   Heap Blocks: exact=630
+--   ->  Bitmap Index Scan on employees_name_index  (cost=0.00..22.39 rows=1880 width=0) (actual time=0.055..0.055 rows=964 loops=1)
+--         Index Cond: (surname < 'B'::text)
+-- Planning Time: 0.080 ms
+-- Execution Time: 0.911 ms
 
 explain analyze Select * from employees where surname >= 'B';
--- QUERY PLAN
---
--- ------------------------------------------------------------------------------------------------------------------------
--- ----------------
--- Bitmap Heap Scan on employees (cost=1151.33..3214.50 rows=98973 width=33) (actual time=2.605..9.056 rows=99036 loops=1
--- )
--- Recheck Cond: (surname >= 'B'::text)
--- Heap Blocks: exact=826
--- -> Bitmap Index Scan on employees_name_index (cost=0.00..1126.59 rows=98973 width=0) (actual time=2.542..2.542 rows
--- =99036 loops=1)
--- Index Cond: (surname >= 'B'::text)
--- Planning Time: 0.115 ms
--- Execution Time: 11.692 ms
--- (7 rows)
+-- Bitmap Heap Scan on employees  (cost=1140.72..4217.22 rows=98120 width=49) (actual time=2.365..10.006 rows=99036 loops=1)
+--   Recheck Cond: (surname >= 'B'::text)
+--   Heap Blocks: exact=1025
+--   ->  Bitmap Index Scan on employees_name_index  (cost=0.00..1116.19 rows=98120 width=0) (actual time=2.286..2.286 rows=99036 loops=1)
+--         Index Cond: (surname >= 'B'::text)
+-- Planning Time: 0.090 ms
+-- Execution Time: 12.597 ms
 
 explain analyze Select * from employees where name='Piotr';
--- QUERY PLAN
---
--- ------------------------------------------------------------------------------------------------------------------------
--- ------
--- Seq Scan on employees (cost=10000000000.00..10000002076.00 rows=650 width=33) (actual time=17.303..21.209 rows=682 loo
--- ps=1)
--- Filter: (name = 'Piotr'::text)
--- Rows Removed by Filter: 99318
--- Planning Time: 0.066 ms
--- JIT:
--- Functions: 2
--- Options: Inlining true, Optimization true, Expressions true, Deforming true
--- Timing: Generation 0.458 ms, Inlining 5.051 ms, Optimization 8.247 ms, Emission 3.900 ms, Total 17.655 ms
--- Execution Time: 21.761 ms
--- (9 rows)
+-- Seq Scan on employees  (cost=10000000000.00..10000003100.00 rows=645 width=49) (actual time=43.325..47.381 rows=682 loops=1)
+--   Filter: (name = 'Piotr'::text)
+--   Rows Removed by Filter: 99318
+-- Planning Time: 0.088 ms
+-- Execution Time: 70.047 ms
 
 -- 2.
 Explain analyze SELECT * FROM employees WHERE surname LIKE 'A%';
@@ -83,26 +50,18 @@ Explain analyze SELECT * FROM employees WHERE surname LIKE 'A%';
 --   Filter: (surname ~~ 'A%'::text)
 --   Rows Removed by Filter: 99036
 -- Planning Time: 0.072 ms
--- JIT:
---   Functions: 2
--- "  Options: Inlining true, Optimization true, Expressions true, Deforming true"
--- "  Timing: Generation 0.337 ms, Inlining 2.595 ms, Optimization 9.065 ms, Emission 4.634 ms, Total 16.631 ms"
 -- Execution Time: 22.087 ms
 Explain analyze SELECT * FROM employees WHERE surname LIKE 'A%' or surname like 'a%';
--- Seq Scan on employees  (cost=0.00..3350.00 rows=986 width=49) (actual time=0.598..8.912 rows=964 loops=1)
+-- Seq Scan on employees  (cost=10000000000.00..10000003350.00 rows=986 width=49) (actual time=18.162..25.343 rows=964 loops=1)
 --   Filter: ((surname ~~ 'A%'::text) OR (surname ~~ 'a%'::text))
 --   Rows Removed by Filter: 99036
--- Planning Time: 0.296 ms
--- Execution Time: 8.952 ms
+-- Planning Time: 0.074 ms
+-- Execution Time: 25.938 ms
 Explain analyze SELECT * FROM employees WHERE surname LIKE '%ski';
 -- Seq Scan on employees  (cost=10000000000.00..10000002076.00 rows=10 width=33) (actual time=21.966..21.967 rows=0 loops=1)
 --   Filter: (surname ~~ '%ski'::text)
 --   Rows Removed by Filter: 100000
 -- Planning Time: 0.075 ms
--- JIT:
---   Functions: 2
--- "  Options: Inlining true, Optimization true, Expressions true, Deforming true"
--- "  Timing: Generation 0.322 ms, Inlining 2.621 ms, Optimization 9.151 ms, Emission 4.571 ms, Total 16.664 ms"
 -- Execution Time: 22.336 ms
 drop index employees_name_index;
 create index if not exists employees_like_index
@@ -191,14 +150,11 @@ explain analyze Select * from employees order by salary;
 --   ->  Seq Scan on employees  (cost=0.00..1826.00 rows=100000 width=33) (actual time=0.009..4.764 rows=100000 loops=1)
 -- Planning Time: 0.063 ms
 -- Execution Time: 37.790 ms
-SET enable_seqscan TO on;
+SET enable_seqscan TO off;
 explain analyze Select * from employees order by surname;
--- Sort  (cost=12867.82..13117.82 rows=100000 width=33) (actual time=74.840..82.939 rows=100000 loops=1)
---   Sort Key: surname
---   Sort Method: external merge  Disk: 4824kB
---   ->  Seq Scan on employees  (cost=0.00..1826.00 rows=100000 width=33) (actual time=0.010..4.776 rows=100000 loops=1)
--- Planning Time: 0.062 ms
--- Execution Time: 86.221 ms
+-- Index Scan using employees_index on employees  (cost=0.42..10516.26 rows=100000 width=49) (actual time=0.018..29.702 rows=100000 loops=1)
+-- Planning Time: 0.063 ms
+-- Execution Time: 32.418 ms
 explain analyze Select * from employees order by salary desc;
 -- Sort  (cost=12867.82..13117.82 rows=100000 width=33) (actual time=24.571..31.451 rows=100000 loops=1)
 --   Sort Key: salary DESC
@@ -262,10 +218,36 @@ explain analyze Select * from employees WHERE salary BETWEEN 8000 AND 12000;
 
 -- 6.
 drop index employees_surname_low_salary_idx;
-
-
+create index IF NOT EXISTS employees_pattern_index
+    on employees (lower(surname));
+Explain analyze SELECT * FROM employees WHERE surname LIKE 'A%';
+-- Seq Scan on employees  (cost=0.00..3100.00 rows=976 width=49) (actual time=0.513..7.103 rows=964 loops=1)
+--   Filter: (surname ~~ 'A%'::text)
+--   Rows Removed by Filter: 99036
+-- Planning Time: 0.396 ms
+-- Execution Time: 7.160 ms
+Explain analyze SELECT * FROM employees WHERE surname LIKE 'A%' or surname like 'a%';
+-- Seq Scan on employees  (cost=10000000000.00..10000003350.00 rows=986 width=49) (actual time=19.049..24.669 rows=964 loops=1)
+--   Filter: ((surname ~~ 'A%'::text) OR (surname ~~ 'a%'::text))
+--   Rows Removed by Filter: 99036
+-- Planning Time: 0.073 ms
+-- JIT:
+--   Functions: 2
+-- "  Options: Inlining true, Optimization true, Expressions true, Deforming true"
+-- "  Timing: Generation 0.343 ms, Inlining 2.581 ms, Optimization 10.595 ms, Emission 5.251 ms, Total 18.769 ms"
+-- Execution Time: 25.080 ms
+Explain analyze SELECT * FROM employees WHERE surname LIKE '%ski';
+-- Seq Scan on employees  (cost=10000000000.00..10000003100.00 rows=10 width=49) (actual time=22.963..22.964 rows=0 loops=1)
+--   Filter: (surname ~~ '%ski'::text)
+--   Rows Removed by Filter: 100000
+-- Planning Time: 0.072 ms
+-- JIT:
+--   Functions: 2
+-- "  Options: Inlining true, Optimization true, Expressions true, Deforming true"
+-- "  Timing: Generation 0.304 ms, Inlining 2.470 ms, Optimization 9.728 ms, Emission 4.485 ms, Total 16.986 ms"
+-- Execution Time: 23.312 ms
 -- 7.
-drop index employees_like_index;
+drop index employees_pattern_index;
 
 alter table employees
     add column location point;
@@ -312,3 +294,4 @@ explain analyze SELECT * FROM employees WHERE location <-> point '(0,0)' <= 20;
 --   Rows Removed by Filter: 96852
 -- Planning Time: 0.076 ms
 -- Execution Time: 8.126 ms
+drop index employees_location_index;
