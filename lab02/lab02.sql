@@ -10,6 +10,8 @@ explain analyze Select * from employees where surname < 'B';
 -- Planning Time: 0.175 ms
 -- Execution Time: 0.910 ms
 
+-- The index is being used here
+
 explain analyze Select * from employees where surname >= 'B';
 -- Seq Scan on employees  (cost=0.00..3100.00 rows=98120 width=49) (actual time=0.493..10.134 rows=99036 loops=1)
 --   Filter: (surname >= 'B'::text)
@@ -44,6 +46,8 @@ explain analyze Select * from employees where name='Piotr';
 -- Planning Time: 0.088 ms
 -- Execution Time: 70.047 ms
 
+-- The cost is being significantly larger than in the other queries because the index on surname is not useful for searching by name.
+
 -- 2.
 Explain analyze SELECT * FROM employees WHERE surname LIKE 'A%';
 -- Seq Scan on employees  (cost=10000000000.00..10000002076.00 rows=123 width=33) (actual time=16.402..21.677 rows=964 loops=1)
@@ -63,6 +67,8 @@ Explain analyze SELECT * FROM employees WHERE surname LIKE '%ski';
 --   Rows Removed by Filter: 100000
 -- Planning Time: 0.075 ms
 -- Execution Time: 22.336 ms
+
+-- The indexes are not used here, as the standard B-tree index is not effective for LIKE patterns
 drop index employees_name_index;
 create index if not exists employees_like_index
     on employees (surname text_pattern_ops);
@@ -94,6 +100,7 @@ Explain analyze SELECT * FROM employees WHERE surname LIKE '%ski';
 -- Planning Time: 0.094 ms
 -- Execution Time: 6.580 ms
 
+-- The index is effective for 'A%' and 'a%' pattern but not for '%ski' pattern.
 -- 3.
 Drop index employees_like_index;
 create index IF NOT EXISTS  employees_index on employees(surname, name);
@@ -127,6 +134,8 @@ Explain analyze select * from employees where name='Melania';
 -- Planning Time: 0.079 ms
 -- Execution Time: 5.437 ms
 
+-- The index is very effective when both surname and name are used in the query and less effective when only one is used. Also, using first indexed column is more effective than using the second one.
+
 -- 4.
 explain analyze Select * from employees order by surname;
 -- Index Scan using employees_index on employees  (cost=0.42..6420.31 rows=100000 width=33) (actual time=0.030..31.595 rows=100000 loops=1)
@@ -150,6 +159,8 @@ explain analyze Select * from employees order by salary;
 --   ->  Seq Scan on employees  (cost=0.00..1826.00 rows=100000 width=33) (actual time=0.009..4.764 rows=100000 loops=1)
 -- Planning Time: 0.063 ms
 -- Execution Time: 37.790 ms
+
+-- The index is used for ordering by surname, both ascending and descending. However, the scanning changes to the backward index scan for descending order.
 SET enable_seqscan TO off;
 explain analyze Select * from employees order by surname;
 -- Index Scan using employees_index on employees  (cost=0.42..10516.26 rows=100000 width=49) (actual time=0.018..29.702 rows=100000 loops=1)
@@ -246,6 +257,7 @@ Explain analyze SELECT * FROM employees WHERE surname LIKE '%ski';
 -- "  Options: Inlining true, Optimization true, Expressions true, Deforming true"
 -- "  Timing: Generation 0.304 ms, Inlining 2.470 ms, Optimization 9.728 ms, Emission 4.485 ms, Total 16.986 ms"
 -- Execution Time: 23.312 ms
+
 -- 7.
 drop index employees_pattern_index;
 
